@@ -1,6 +1,5 @@
 import Navigation from "@/components/Navigation";
 import { NavLink } from "@/components/NavLink";
-import heroBackground from "@/assets/hero-background.jpg";
 
 const Research = () => {
   return (
@@ -10,11 +9,15 @@ const Research = () => {
       <main className="relative z-10 pt-32 pb-16 px-8">
         <div className="max-w-4xl mx-auto animate-fade-in">
           <h1 className="text-5xl md:text-6xl font-display font-bold text-foreground mb-8">
-            Research & Development
+            Research
           </h1>
           <div className="h-1 w-24 bg-gradient-to-r from-primary to-accent mb-12 rounded-full" />
           
           <div className="space-y-6 text-lg text-foreground/90 leading-relaxed text-justify">
+            <h3 className="text-2xl md:text-3xl font-display font-semibold text-foreground pt-2">
+              Reverse Engineering the Brain
+            </h3>
+
             <p>
               At Atom 5, we are developing a novel cognitive architecture at the intersection of symbolic AI, knowledge graphs, and computational models of cognition. Our long-term ambition is to contribute to software-based Whole-Brain Emulation (WBE) by developing cognitive architectures that model how capabilities such as perception, memory, and reasoning can arise from interacting processes.
             </p>
