@@ -33,7 +33,7 @@ const Navigation = () => {
             className="text-foreground/70 hover:text-foreground transition-colors font-medium"
             activeClassName="text-primary"
           >
-            AI Solutions
+            AI
           </NavLink>
           <NavLink
             to="/contact"

@@ -3,7 +3,6 @@ import { NavLink } from "@/components/NavLink";
 
 const AISolutions = () => {
   const portalUrl = "https://a5-cc.github.io/digital_product_ui/";
-  const internalLoginUrl = "https://a5-cc.github.io/digital_product_ui/#login";
 
   return (
     <div className="min-h-screen bg-black relative">
@@ -35,8 +34,6 @@ const AISolutions = () => {
               </NavLink>.
             </p>
 
-            <h2 className="text-3xl md:text-4xl font-display font-semibold text-foreground pt-6">Marketing Portal</h2>
-
             <p>
               We also provide a marketing operations portal for businesses that want measurable, qualified lead flow. Our team builds and
               manages campaigns, monitors buyer intent, and routes likely prospects into conversion pathways aligned with each client’s
@@ -46,61 +43,17 @@ const AISolutions = () => {
             <p>
               Clients can onboard with their business details, service description, and lead-spend constraints, then track outcomes through
               a practical workflow focused on lead quality and cost control. The sign-up flow is inside this single portal, and employee
-              login routes to the internal metrics and chatbot dashboard.
-            </p>
-
-            <p>
-              Open the portal in full size{" "}
+              login routes to the internal metrics and chatbot dashboard. Access the{" "}
               <a
                 href={portalUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="text-foreground hover:text-foreground/90 transition-colors font-semibold underline decoration-foreground/40 hover:decoration-foreground"
               >
-                here
-              </a>
-              , or jump directly to employee login{" "}
-              <a
-                href={internalLoginUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-foreground hover:text-foreground/90 transition-colors font-semibold underline decoration-foreground/40 hover:decoration-foreground"
-              >
-                here
+                marketing portal
               </a>
               .
             </p>
-
-            <div className="mt-6 rounded-xl border border-border/60 bg-card/40 overflow-hidden">
-              <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border/60">
-                <p className="text-sm text-foreground/70">Marketing Portal Window</p>
-                <a
-                  href={portalUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-sm text-foreground underline decoration-foreground/40 hover:decoration-foreground"
-                >
-                  Open Full Size
-                </a>
-              </div>
-              <iframe
-                src={portalUrl}
-                title="Marketing Portal"
-                className="w-full h-[760px] bg-black"
-                loading="lazy"
-              />
-            </div>
-
-            <div className="pt-2">
-              <a
-                href={internalLoginUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center px-5 py-2.5 rounded-lg border border-border/70 text-foreground hover:bg-foreground/5 transition-colors font-medium"
-              >
-                Employee Login
-              </a>
-            </div>
           </div>
         </div>
       </main>
