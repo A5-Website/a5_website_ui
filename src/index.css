@@ -85,6 +85,273 @@ All colors MUST be HSL.
 
 }
 
+@layer utilities {
+  @keyframes signal-down-short {
+    0% {
+      transform: translate(-50%, 0);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, 132px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes signal-down-long {
+    0% {
+      transform: translate(-50%, 0);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, 180px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes signal-left {
+    0% {
+      transform: translate(0, -50%);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-225px, -50%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes signal-right {
+    0% {
+      transform: translate(0, -50%);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(220px, -50%);
+      opacity: 0;
+    }
+  }
+
+  .animate-signal-down-short {
+    animation: signal-down-short 1.15s ease-in-out;
+  }
+
+  .animate-signal-down-long {
+    animation: signal-down-long 1.35s ease-in-out 0.2s;
+  }
+
+  .animate-signal-left {
+    animation: signal-left 1.1s ease-in-out 0.3s;
+  }
+
+  .animate-signal-right {
+    animation: signal-right 1.1s ease-in-out 0.45s;
+  }
+
+  @keyframes signal-v-main {
+    0% {
+      transform: translate(-50%, 0);
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    88% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, 930px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes signal-h-right-short {
+    0% {
+      transform: translate(0, -50%);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(190px, -50%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes signal-h-right-long {
+    0% {
+      transform: translate(0, -50%);
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(500px, -50%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes signal-h-right-short-late {
+    0% {
+      transform: translate(0, -50%);
+      opacity: 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(190px, -50%);
+      opacity: 0;
+    }
+  }
+
+  @keyframes signal-h-left {
+    0% {
+      transform: translate(0, -50%);
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-228px, -50%);
+      opacity: 0;
+    }
+  }
+
+  .animate-signal-v-main {
+    animation: signal-v-main 1.7s ease-in-out;
+  }
+
+  .animate-signal-h-right-short {
+    animation: signal-h-right-short 0.9s ease-in-out 0.14s;
+  }
+
+  .animate-signal-h-right-long {
+    animation: signal-h-right-long 1.1s ease-in-out 0.45s;
+  }
+
+  .animate-signal-h-right-short-late {
+    animation: signal-h-right-short-late 0.9s ease-in-out 1s;
+  }
+
+  .animate-signal-h-left {
+    animation: signal-h-left 0.9s ease-in-out 0.7s;
+  }
+
+  @keyframes signal-edge-a {
+    0% { transform: translate(0, -50%); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { transform: translate(48px, -50%); opacity: 0; }
+  }
+
+  @keyframes signal-12 {
+    0% { transform: translate(0, -50%); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { transform: translate(48px, -50%); opacity: 0; }
+  }
+
+  @keyframes signal-down-mid {
+    0% { transform: translate(-50%, 0); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { transform: translate(-50%, 320px); opacity: 0; }
+  }
+
+  @keyframes signal-edge-b {
+    0% { transform: translate(0, -50%); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { transform: translate(94px, -50%); opacity: 0; }
+  }
+
+  @keyframes signal-23-across {
+    0% { transform: translate(0, -50%); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { transform: translate(470px, -50%); opacity: 0; }
+  }
+
+  @keyframes signal-23-down {
+    0% { transform: translate(0, 0); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { transform: translate(0, 140px); opacity: 0; }
+  }
+
+  @keyframes signal-23-into {
+    0% { transform: translate(0, -50%); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { transform: translate(-48px, -50%); opacity: 0; }
+  }
+
+  @keyframes signal-edge-c {
+    0% { transform: translate(0, -50%); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { transform: translate(-48px, -50%); opacity: 0; }
+  }
+
+  .animate-signal-edge-a {
+    animation: signal-edge-a 2.2s ease-in-out;
+  }
+
+  .animate-signal-12 {
+    animation: signal-12 2.2s ease-in-out 0.25s;
+  }
+
+  .animate-signal-down-mid {
+    animation: signal-down-mid 3s ease-in-out 0.6s;
+  }
+
+  .animate-signal-edge-b {
+    animation: signal-edge-b 2.4s ease-in-out 1.15s;
+  }
+
+  .animate-signal-23-across {
+    animation: signal-23-across 3.2s ease-in-out 1.55s;
+  }
+
+  .animate-signal-23-down {
+    animation: signal-23-down 2.4s ease-in-out 2.15s;
+  }
+
+  .animate-signal-23-into {
+    animation: signal-23-into 2.1s ease-in-out 2.65s;
+  }
+
+  .animate-signal-edge-c {
+    animation: signal-edge-c 2.1s ease-in-out 3s;
+  }
+}
+
 @layer base {
   * {
     @apply border-border;
