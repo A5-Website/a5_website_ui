@@ -1,38 +1,49 @@
+import { FullScreen, useFullScreenHandle } from "react-full-screen";
+import { Maximize2, Minimize2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
 const portalUrl = import.meta.env.VITE_DIGITAL_PRODUCT_PORTAL_URL || "https://a5-cc.github.io/digital_product_ui/";
 
 const MarketingPortal = () => {
+  const fullscreenHandle = useFullScreenHandle();
+
   return (
-    <div className="min-h-screen bg-black relative">
-      <main className="relative z-10 pt-32 pb-16 px-8">
-        <div className="max-w-4xl mx-auto animate-fade-in">
-          <h1 className="text-5xl md:text-6xl font-display font-bold text-foreground mb-8">Marketing Portal</h1>
-          <div className="h-1 w-24 bg-foreground/30 mb-12 rounded-full" />
+    <main className="min-h-screen bg-black pt-32 pb-16 px-8">
+      <div className="max-w-6xl mx-auto">
+        <FullScreen handle={fullscreenHandle}>
+          <div
+            className={`relative bg-secondary/50 border border-border rounded-lg overflow-hidden ${
+              fullscreenHandle.active ? "w-screen h-screen" : "aspect-video"
+            }`}
+          >
+            <iframe
+              src={portalUrl}
+              title="Digital Products Portal"
+              className="w-full h-full"
+              loading="eager"
+            />
 
-          <div className="space-y-6 text-lg text-foreground/90 leading-relaxed text-justify">
-            <p>
-              Our marketing platform is built for businesses that want qualified leads at predictable cost. We create and manage
-              ad campaigns, monitor buyer-intent signals, and route high-likelihood prospects into lead flows that align with each
-              client’s product or service goals.
-            </p>
-
-            <p>
-              Once a potential customer submits a form, lead delivery and pricing are handled through the client portal. Businesses
-              can onboard with their offer URL, company profile, and spend settings, then use the portal workflow to track how lead
-              quality and campaign performance evolve over time. Access the portal login{" "}
-              <a
-                href={portalUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-foreground underline decoration-foreground/40 hover:decoration-foreground transition-colors font-semibold"
-              >
-                here
-              </a>
-              .
-            </p>
+            <Button
+              variant="secondary"
+              size="icon"
+              className="absolute top-4 right-4 z-10"
+              aria-label={fullscreenHandle.active ? "Exit full screen" : "Enter full screen"}
+              onClick={() =>
+                fullscreenHandle.active
+                  ? fullscreenHandle.exit()
+                  : fullscreenHandle.enter()
+              }
+            >
+              {fullscreenHandle.active ? (
+                <Minimize2 className="h-4 w-4" />
+              ) : (
+                <Maximize2 className="h-4 w-4" />
+              )}
+            </Button>
           </div>
-        </div>
-      </main>
-    </div>
+        </FullScreen>
+      </div>
+    </main>
   );
 };
 

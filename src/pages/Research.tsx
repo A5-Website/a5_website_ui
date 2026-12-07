@@ -21,7 +21,7 @@ const Research = () => {
 
             <div className="float-none lg:float-right lg:w-[470px] lg:ml-8 lg:mb-4 lg:-mr-16 lg:-mt-[17vh] w-full max-w-[520px] mx-auto lg:mx-0 relative z-20">
               <BrainNetworkDecoration />
-            </div>
+            </div> 
 
             <p className="lg:mr-10">
               At Atom 5, we are developing a novel cognitive architecture at the intersection of symbolic AI, knowledge graphs, and computational models of cognition. Our long-term ambition is to contribute to software-based Whole-Brain Emulation (WBE) by developing cognitive architectures that model how capabilities such as perception, memory, and reasoning can arise from interacting processes.
