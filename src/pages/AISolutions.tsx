@@ -1,8 +1,9 @@
 import Navigation from "@/components/Navigation";
 import { NavLink } from "@/components/NavLink";
-import heroBackground from "@/assets/hero-background.jpg";
 
 const AISolutions = () => {
+  const portalUrl = import.meta.env.VITE_DIGITAL_PRODUCT_PORTAL_URL || "https://a5-cc.github.io/digital_product_ui/";
+
   return (
     <div className="min-h-screen bg-black relative">
       <Navigation />
@@ -31,6 +32,28 @@ const AISolutions = () => {
               >
                 here
               </NavLink>.
+            </p>
+
+            <h2 className="text-3xl md:text-4xl font-display font-semibold text-foreground pt-6">Marketing Portal</h2>
+
+            <p>
+              We also provide a marketing operations portal for businesses that want measurable, qualified lead flow. Our team builds and
+              manages campaigns, monitors buyer intent, and routes likely prospects into conversion pathways aligned with each client’s
+              product or service.
+            </p>
+
+            <p>
+              Clients can onboard with their business details, service description, and lead-spend constraints, then track outcomes through
+              a practical workflow focused on lead quality and cost control. Access the portal login{" "}
+              <a
+                href={portalUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-foreground hover:text-foreground/90 transition-colors font-semibold underline decoration-foreground/40 hover:decoration-foreground"
+              >
+                here
+              </a>
+              .
             </p>
           </div>
         </div>
