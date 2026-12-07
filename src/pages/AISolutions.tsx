@@ -2,7 +2,9 @@ import Navigation from "@/components/Navigation";
 import { NavLink } from "@/components/NavLink";
 
 const AISolutions = () => {
-  const portalUrl = import.meta.env.VITE_DIGITAL_PRODUCT_PORTAL_URL || "https://a5-cc.github.io/digital_product_ui/";
+  const portalUrl = "https://a5-cc.github.io/digital_product_ui/";
+  const signupUrl = "https://a5-cc.github.io/digital_product_ui/#signup";
+  const internalLoginUrl = "https://a5-cc.github.io/digital_product_ui/#login";
 
   return (
     <div className="min-h-screen bg-black relative">
@@ -44,9 +46,27 @@ const AISolutions = () => {
 
             <p>
               Clients can onboard with their business details, service description, and lead-spend constraints, then track outcomes through
-              a practical workflow focused on lead quality and cost control. Access the portal login{" "}
+              a practical workflow focused on lead quality and cost control. Access the marketing portal{" "}
               <a
                 href={portalUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-foreground hover:text-foreground/90 transition-colors font-semibold underline decoration-foreground/40 hover:decoration-foreground"
+              >
+                here
+              </a>
+              . Business sign up is open{" "}
+              <a
+                href={signupUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-foreground hover:text-foreground/90 transition-colors font-semibold underline decoration-foreground/40 hover:decoration-foreground"
+              >
+                here
+              </a>
+              , and internal employee login is available{" "}
+              <a
+                href={internalLoginUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="text-foreground hover:text-foreground/90 transition-colors font-semibold underline decoration-foreground/40 hover:decoration-foreground"
