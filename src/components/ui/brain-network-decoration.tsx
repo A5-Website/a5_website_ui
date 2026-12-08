@@ -23,16 +23,6 @@ const HALF_LENGTH = 8.35 * CM_TO_SCENE; // anterior-posterior
 const HALF_WIDTH = 7.0 * CM_TO_SCENE; // left-right
 const HALF_HEIGHT = 4.65 * CM_TO_SCENE; // superior-inferior
 
-const LOBAR_GUIDES = [
-  { center: [-1.1, 0.62, 1.88], radii: [1.32, 1.02, 1.34] }, // left frontal
-  { center: [1.1, 0.62, 1.88], radii: [1.32, 1.02, 1.34] }, // right frontal
-  { center: [-1.02, 0.95, 0.12], radii: [1.26, 0.98, 1.58] }, // left parietal
-  { center: [1.02, 0.95, 0.12], radii: [1.26, 0.98, 1.58] }, // right parietal
-  { center: [-1.12, -0.9, -0.1], radii: [1.34, 0.88, 1.66] }, // left temporal
-  { center: [1.12, -0.9, -0.1], radii: [1.34, 0.88, 1.66] }, // right temporal
-  { center: [-0.95, 0.44, -2.22], radii: [1.02, 0.88, 0.92] }, // left occipital
-  { center: [0.95, 0.44, -2.22], radii: [1.02, 0.88, 0.92] }, // right occipital
-] as const;
 
 // Tucked under the occipital lobes, with overlap at the superior/anterior margin.
 const CEREBELLUM_BOUNDS = { center: [0, -1.25, -2.02], radii: [1.18, 0.82, 0.86] } as const;
