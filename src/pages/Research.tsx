@@ -1,14 +1,11 @@
-import Navigation from "@/components/Navigation";
 import { NavLink } from "@/components/NavLink";
 import { BrainNetworkDecoration } from "@/components/ui/brain-network-decoration";
 
 const Research = () => {
   return (
     <div className="min-h-screen bg-black relative">
-      <Navigation />
-      
       <main className="relative z-10 pt-32 pb-16 px-8">
-        <div className="max-w-4xl mx-auto animate-fade-in">
+        <div className="max-w-4xl mx-auto">
           <h1 className="text-5xl md:text-6xl font-display font-bold text-foreground mb-8">
             Research
           </h1>

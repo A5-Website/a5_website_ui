@@ -1,14 +1,10 @@
-import Navigation from "@/components/Navigation";
-
 const AISolutions = () => {
   const portalUrl = "https://a5-cc.github.io/digital_product_ui/";
 
   return (
     <div className="min-h-screen bg-black relative">
-      <Navigation />
-      
       <main className="relative z-10 pt-32 pb-16 px-8">
-        <div className="max-w-4xl mx-auto animate-fade-in">
+        <div className="max-w-4xl mx-auto">
           <h1 className="text-5xl md:text-6xl font-display font-bold text-foreground mb-8">
             AI Solutions
           </h1>
