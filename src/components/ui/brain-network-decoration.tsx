@@ -16,17 +16,56 @@ interface ActiveFlow {
   generation: number;
 }
 
-// Anatomical scaling from standard adult gross dimensions (~16.7 cm AP x 14.0 cm LR x 9.3 cm SI).
-// We map centimeters into scene units to preserve realistic proportions.
+// Representative adult gross envelope; individual anatomy varies, so this is a visual reference, not a medical model.
 const CM_TO_SCENE = 0.36;
-const HALF_LENGTH = 8.35 * CM_TO_SCENE; // anterior-posterior
-const HALF_WIDTH = 7.0 * CM_TO_SCENE; // left-right
-const HALF_HEIGHT = 4.65 * CM_TO_SCENE; // superior-inferior
+const ADULT_BRAIN_DIMENSIONS_CM = {
+  anteriorPosterior: 16.7,
+  leftRight: 14.0,
+  superiorInferior: 9.3,
+} as const;
+const HALF_LENGTH = (ADULT_BRAIN_DIMENSIONS_CM.anteriorPosterior / 2) * CM_TO_SCENE;
+const HALF_WIDTH = (ADULT_BRAIN_DIMENSIONS_CM.leftRight / 2) * CM_TO_SCENE;
+const HALF_HEIGHT = (ADULT_BRAIN_DIMENSIONS_CM.superiorInferior / 2) * CM_TO_SCENE;
 
+// Gray's Anatomy, 40th ed., p. 297, reports an approximate 10 × 6 × 5 cm cerebellum (LR × AP × SI).
+// Center remains tucked inferior and posterior to the cerebrum, with anatomical overlap.
+const CEREBELLUM_DIMENSIONS_CM = { leftRight: 10, anteriorPosterior: 6, superiorInferior: 5 } as const;
+const CEREBELLUM_BOUNDS = {
+  center: [0, -1.25, -2.02],
+  radii: [
+    (CEREBELLUM_DIMENSIONS_CM.leftRight / 2) * CM_TO_SCENE,
+    (CEREBELLUM_DIMENSIONS_CM.superiorInferior / 2) * CM_TO_SCENE,
+    (CEREBELLUM_DIMENSIONS_CM.anteriorPosterior / 2) * CM_TO_SCENE,
+  ],
+} as const;
 
-// Tucked under the occipital lobes, with overlap at the superior/anterior margin.
-const CEREBELLUM_BOUNDS = { center: [0, -1.25, -2.02], radii: [1.18, 0.82, 0.86] } as const;
-const BRAINSTEM_BOUNDS = { center: [0, -2.08, -1.24], radii: [0.33, 0.92, 0.48] } as const;
+// Approximate 7.5 cm superior-inferior length; transverse/AP thicknesses are visual estimates.
+const BRAINSTEM_LENGTH_CM = 7.5;
+const BRAINSTEM_BOUNDS = {
+  center: [0, -2.08, -1.24],
+  radii: [0.33, (BRAINSTEM_LENGTH_CM / 2) * CM_TO_SCENE, 0.48],
+} as const;
+
+const SAMPLE_BOUNDS = {
+  minX: -HALF_WIDTH - 0.42,
+  maxX: HALF_WIDTH + 0.42,
+  minY: Math.min(
+    -HALF_HEIGHT - 0.14,
+    CEREBELLUM_BOUNDS.center[1] - CEREBELLUM_BOUNDS.radii[1],
+    BRAINSTEM_BOUNDS.center[1] - BRAINSTEM_BOUNDS.radii[1]
+  ),
+  maxY: HALF_HEIGHT + 0.14,
+  minZ: Math.min(
+    -HALF_LENGTH,
+    CEREBELLUM_BOUNDS.center[2] - CEREBELLUM_BOUNDS.radii[2],
+    BRAINSTEM_BOUNDS.center[2] - BRAINSTEM_BOUNDS.radii[2]
+  ),
+  maxZ: Math.max(
+    HALF_LENGTH,
+    CEREBELLUM_BOUNDS.center[2] + CEREBELLUM_BOUNDS.radii[2],
+    BRAINSTEM_BOUNDS.center[2] + BRAINSTEM_BOUNDS.radii[2]
+  ),
+} as const;
 
 function inEllipsoid(
   point: [number, number, number],
@@ -60,18 +99,16 @@ function isInsideRemasBrainBoundaries(point: [number, number, number]) {
       Math.pow(Math.abs(z) / HALF_LENGTH, 2.42) <=
     1;
 
-  const inLobarGuide = LOBAR_GUIDES.some((region) => inEllipsoid(point, region.center, region.radii));
   const inCerebellum = inEllipsoid(point, CEREBELLUM_BOUNDS.center, CEREBELLUM_BOUNDS.radii);
   const inBrainstem = inEllipsoid(point, BRAINSTEM_BOUNDS.center, BRAINSTEM_BOUNDS.radii);
 
-  if ((!inCerebrumShell || !inLobarGuide) && !inCerebellum && !inBrainstem) return false;
+  if (!inCerebrumShell && !inCerebellum && !inBrainstem) return false;
 
-  // Anatomically narrow longitudinal fissure: close lobes with a thin superior cleft.
-  const fissureHalfWidth = 0.045 + 0.025 * Math.max(0, y + 0.35) + 0.01 * Math.max(0, -z - 0.8);
-  const inLongitudinalFissure = Math.abs(x) < fissureHalfWidth && y > -0.12 && z > -2.0;
-
-  // Corpus-callosum region keeps hemispheres connected internally.
-  const inCallosalBridge = inEllipsoid(point, [0, 0.2, 0.2], [0.24, 0.32, 1.08]);
+  // Keep a visible interhemispheric cleft on the superior surface; only the
+  // deep, narrow callosal region is allowed to bridge the midline.
+  const fissureHalfWidth = 0.13 + 0.035 * Math.max(0, y + 0.25);
+  const inLongitudinalFissure = Math.abs(x) < fissureHalfWidth && y > -0.72 && z > -2.25;
+  const inCallosalBridge = inEllipsoid(point, [0, -0.28, 0.05], [0.075, 0.16, 0.92]);
 
   // Inferior midline notch to avoid a spherical lower profile.
   const inInferiorNotch = Math.abs(x) < 1.3 && y < -1.38 && z > -0.15;
@@ -82,9 +119,9 @@ function isInsideRemasBrainBoundaries(point: [number, number, number]) {
 function randomPointInBrain() {
   for (let k = 0; k < 140; k++) {
     const point: [number, number, number] = [
-      (Math.random() * 2 - 1) * 3.2,
-      (Math.random() * 2 - 1) * 3.0,
-      (Math.random() * 2 - 1) * 3.7,
+      SAMPLE_BOUNDS.minX + Math.random() * (SAMPLE_BOUNDS.maxX - SAMPLE_BOUNDS.minX),
+      SAMPLE_BOUNDS.minY + Math.random() * (SAMPLE_BOUNDS.maxY - SAMPLE_BOUNDS.minY),
+      SAMPLE_BOUNDS.minZ + Math.random() * (SAMPLE_BOUNDS.maxZ - SAMPLE_BOUNDS.minZ),
     ];
     if (isInsideRemasBrainBoundaries(point)) {
       return point;
@@ -193,7 +230,7 @@ function BrainNetwork3D() {
   const [activeFlows, setActiveFlows] = useState<ActiveFlow[]>([]);
   const nodePositionsRef = useRef<Map<number, [number, number, number]>>(new Map());
   const currentTimeRef = useRef(0);
-  const verticalOffset = 0.6;
+  const brainRotation = -Math.PI / 4;
 
   const nodeTexture = useMemo(() => {
     const canvas = document.createElement("canvas");
@@ -227,12 +264,12 @@ function BrainNetwork3D() {
     }
 
     const stem: Array<[number, number, number]> = [
-      [0.0, -2.0, 0.0],
-      [0.2, -2.35, 0.12],
-      [-0.2, -2.35, -0.08],
-      [0.0, -2.65, 0.0],
-      [0.12, -2.95, 0.06],
-      [-0.1, -3.2, 0.05],
+      [0.0, -0.82, -0.96],
+      [0.16, -1.34, -1.02],
+      [-0.16, -1.38, -1.06],
+      [0.0, -2.05, -1.2],
+      [0.1, -2.72, -1.34],
+      [-0.08, -3.34, -1.47],
     ];
 
     stem.forEach((p) => {
@@ -257,7 +294,13 @@ function BrainNetwork3D() {
         .slice(0, 3);
 
       distances.forEach(({ index, distance }) => {
-        if (distance < 1.2) {
+        const other = list[index].position;
+        const crossesSuperiorFissure =
+          list[i].position[0] * other[0] < 0 &&
+          Math.min(list[i].position[1], other[1]) > -0.75 &&
+          Math.max(list[i].position[2], other[2]) > -2.25;
+
+        if (distance < 1.2 && !crossesSuperiorFissure) {
           list[i].connections.push(index);
         }
       });
@@ -265,6 +308,18 @@ function BrainNetwork3D() {
 
     return list;
   }, []);
+
+  const centeredPosition = useMemo(() => {
+    const rotation = new THREE.Matrix4().makeRotationY(brainRotation);
+    const bounds = new THREE.Box3();
+
+    nodes.forEach((node) => {
+      bounds.expandByPoint(new THREE.Vector3(...node.position).applyMatrix4(rotation));
+    });
+
+    const center = bounds.getCenter(new THREE.Vector3());
+    return [-center.x, -center.y, -center.z] as [number, number, number];
+  }, [brainRotation, nodes]);
 
   const edges = useMemo(() => {
     const edgeSet = new Set<string>();
@@ -368,7 +423,7 @@ function BrainNetwork3D() {
   }, [collectFlowsForNode, nodes.length]);
 
   return (
-    <group position={[0, verticalOffset, 0]} rotation={[0, -Math.PI / 2, 0]}>
+    <group position={centeredPosition} rotation={[0, brainRotation, 0]}>
       {nodes.map((node, i) => {
         const pos = nodePositionsRef.current.get(i) || node.position;
         return (
@@ -445,7 +500,7 @@ export function BrainNetworkDecoration() {
           <pointLight position={[4, 5, 6]} intensity={0.26} />
           <pointLight position={[-5, -4, 3]} intensity={0.12} />
           <BrainNetwork3D />
-          <OrbitControls target={[0, 0.6, 0]} enableDamping dampingFactor={0.05} minDistance={4.8} maxDistance={12.5} />
+          <OrbitControls target={[0, 0, 0]} enableDamping dampingFactor={0.05} minDistance={4.8} maxDistance={12.5} />
         </Canvas>
       </div>
     </div>
