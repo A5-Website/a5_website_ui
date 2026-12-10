@@ -253,7 +253,7 @@ function BrainNetwork3D() {
 
   const nodes: BrainNode[] = useMemo(() => {
     const list: BrainNode[] = [];
-    const nodeCount = typeof window !== "undefined" && window.innerWidth >= 1200 ? 1800 : 1200;
+    const nodeCount = typeof window !== "undefined" && window.innerWidth >= 1200 ? 2400 : 1600;
 
     for (let i = 0; i < nodeCount; i++) {
       list.push({
