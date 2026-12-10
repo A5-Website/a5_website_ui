@@ -2,7 +2,7 @@ import { FullScreen, useFullScreenHandle } from "react-full-screen";
 import { Maximize2, Minimize2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const portalUrl = import.meta.env.VITE_DIGITAL_PRODUCT_PORTAL_URL || "https://a5-cc.github.io/ai_marketing_ui/";
+const portalUrl = import.meta.env.VITE_DIGITAL_PRODUCT_PORTAL_URL || "https://a5-cc.github.io/ai_marketing_ui/#access";
 
 const MarketingPortal = () => {
   const fullscreenHandle = useFullScreenHandle();
