@@ -1,5 +1,9 @@
 # Welcome to your Lovable project
 
+## Contact form API
+
+The contact form posts to the standalone FastAPI service in the `A5_WEBSITE` repository at `https://api.atom5engineering.com/api/v1/contact`. Set `VITE_CONTACT_API_URL` to the API base URL (without the route suffix) when building for a different environment. The frontend no longer depends on Supabase for contact submissions.
+
 ## Project info
 
 **URL**: https://lovable.dev/projects/4be9fc15-f841-4167-b0be-e5f47967af02

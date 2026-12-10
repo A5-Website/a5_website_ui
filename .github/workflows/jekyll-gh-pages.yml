@@ -21,52 +21,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: latest
-
-      - name: Deploy Supabase Edge Functions
-        continue-on-error: true
-        run: supabase functions deploy send-contact-email --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
       - name: Install dependencies
-        run: |
-          rm -f package-lock.json bun.lockb
-          npm install
-          npm install @tailwindcss/aspect-ratio
-          npm install react-full-screen
-
-
-      - name: Debug - Check dependencies
-        run: |
-          echo "=== package.json dependencies ==="
-          cat package.json | grep -A 50 '"dependencies"'
-          echo ""
-          echo "=== Check if @supabase is installed ==="
-          ls -la node_modules/@supabase/ || echo "@supabase folder NOT FOUND"
-          echo ""
-          echo "=== npm list @supabase/supabase-js ==="
-          npm list @supabase/supabase-js || echo "Package not in tree"
-          echo ""
-          echo "=== src/integrations contents ==="
-          ls -la src/integrations/ || echo "integrations folder NOT FOUND"
-          ls -la src/integrations/supabase/ || echo "supabase folder NOT FOUND"
-          
-
+        run: npm ci
 
       - name: Build
         run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
 
       - name: Setup Pages

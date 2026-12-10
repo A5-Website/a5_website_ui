@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+
+const CONTACT_API_URL = import.meta.env.VITE_CONTACT_API_URL || "https://api.atom5engineering.com";
 
 const Contact = () => {
   const [email, setEmail] = useState("");
@@ -36,12 +37,14 @@ const Contact = () => {
     setIsSubmitting(true);
     
     try {
-      const { data, error } = await supabase.functions.invoke('send-contact-email', {
-        body: { email, message }
+      const response = await fetch(`${CONTACT_API_URL}/api/v1/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, message }),
       });
 
-      if (error) {
-        throw error;
+      if (!response.ok) {
+        throw new Error(`Contact API returned ${response.status}`);
       }
 
       toast({
@@ -50,7 +53,7 @@ const Contact = () => {
       });
       setEmail("");
       setMessage("");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error sending message:", error);
       toast({
         title: "Error",
@@ -100,6 +103,7 @@ const Contact = () => {
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tell us about your project or inquiry..."
                   className="bg-background/50 border-border focus:border-primary min-h-[200px]"
+                  maxLength={5000}
                   required
                 />
               </div>
