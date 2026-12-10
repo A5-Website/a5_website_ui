@@ -8,13 +8,11 @@ const MarketingPortal = () => {
   const fullscreenHandle = useFullScreenHandle();
 
   return (
-    <main className="min-h-screen bg-black pt-32 pb-16 px-8">
-      <div className="max-w-6xl mx-auto">
-        <FullScreen handle={fullscreenHandle}>
+    <main className="mt-[89px] h-[calc(100dvh-89px)] overflow-hidden bg-black">
+      <div className="h-full w-full">
+        <FullScreen handle={fullscreenHandle} className="h-full w-full">
           <div
-            className={`relative bg-secondary/50 border border-border rounded-lg overflow-hidden ${
-              fullscreenHandle.active ? "w-screen h-screen" : "aspect-video"
-            }`}
+            className="relative h-full w-full overflow-hidden bg-secondary/50"
           >
             <iframe
               src={portalUrl}
