@@ -31,6 +31,8 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          VITE_CONTACT_API_URL: https://api.atom5engineering.com
 
 
       - name: Setup Pages
