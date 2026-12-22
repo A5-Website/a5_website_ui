@@ -1,12 +1,12 @@
 import { NavLink } from "@/components/NavLink";
 
-const AISolutions = () => {
+const EnterpriseSolutions = () => {
   return (
     <div className="min-h-screen bg-black relative">
       <main className="relative z-10 pt-32 pb-16 px-8">
         <div className="max-w-4xl mx-auto">
           <h1 className="text-5xl md:text-6xl font-display font-bold text-foreground mb-8">
-            AI Solutions
+            Enterprise Solutions
           </h1>
           <div className="h-1 w-24 bg-gradient-to-r from-primary to-accent mb-12 rounded-full" />
 
@@ -45,4 +45,4 @@ const AISolutions = () => {
   );
 };
 
-export default AISolutions;
+export default EnterpriseSolutions;

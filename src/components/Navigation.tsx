@@ -29,11 +29,11 @@ const Navigation = () => {
             Research
           </NavLink>
           <NavLink
-            to="/ai-solutions"
+            to="/enterprise-solutions"
             className="text-foreground/70 hover:text-foreground transition-colors font-medium"
             activeClassName="text-primary"
           >
-            AI Solutions
+            Enterprise Solutions
           </NavLink>
           <NavLink
             to="/contact"
