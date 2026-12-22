@@ -247,7 +247,7 @@ function BrainNetwork3D() {
   const [activeFlows, setActiveFlows] = useState<ActiveFlow[]>([]);
   const nodePositionsRef = useRef<Map<number, [number, number, number]>>(new Map());
   const currentTimeRef = useRef(0);
-  const brainRotation = -Math.PI / 4;
+  const brainRotation = -Math.PI / 2; // side view, front of the brain facing left
 
   const nodeTexture = useMemo(() => {
     const canvas = document.createElement("canvas");
