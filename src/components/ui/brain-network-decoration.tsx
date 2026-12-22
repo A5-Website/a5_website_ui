@@ -2,6 +2,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { useMemo, useRef, useState, useCallback, useEffect } from "react";
 import * as THREE from "three";
+import { BRAIN_NODE_POSITIONS, BRAINSTEM_CORE_POSITIONS } from "./brain-node-positions";
 
 interface BrainNode {
   position: [number, number, number];
@@ -16,136 +17,15 @@ interface ActiveFlow {
   generation: number;
 }
 
-// Visual reference, not a medical model. Anatomy is laid out in centimetres
-// (x: left/right, y: up, z: front) and scaled into the scene.
-// Cerebrum: 17.2 long x 13.6 wide x 11.6 high, including the temporal lobes (Talairach reference brain).
-// Cerebellum: 10.1 wide x 5.3 high x 5.3 deep (adult morphometry means).
-const CM_TO_SCENE = 0.36;
-
 type Vec3 = [number, number, number];
-type Ellipsoid = { center: Vec3; radii: Vec3 };
 
-// One hemisphere; the other is its mirror image across x = 0.
-const FRONTAL_LOBE: Ellipsoid = { center: [1.5, 0.6, 3.4], radii: [4.2, 4.3, 5.2] };
-const PARIETAL_LOBE: Ellipsoid = { center: [1.6, 0.9, -1.4], radii: [5.1, 4.8, 5.6] };
-const OCCIPITAL_LOBE: Ellipsoid = { center: [1.5, -0.2, -4.6], radii: [3.7, 3.4, 4.0] };
-const TEMPORAL_LOBE: Ellipsoid = { center: [4.3, -3.5, 0.2], radii: [2.3, 2.1, 4.9] };
-const TEMPORAL_TILT = 0.2; // the temporal pole sits lower than the back of the lobe
-const CEREBELLAR_HEMISPHERE: Ellipsoid = { center: [2.3, -5.0, -5.0], radii: [2.75, 2.65, 2.65] };
-
-// Brainstem centreline from midbrain through the pons to the medulla: [y, z, radius].
-const BRAINSTEM_PROFILE: Vec3[] = [
-  [-2.6, -1.0, 1.0],
-  [-3.8, -1.0, 1.25],
-  [-5.0, -0.9, 1.6],
-  [-6.2, -1.4, 1.2],
-  [-7.6, -2.0, 0.9],
-  [-9.6, -2.6, 0.65],
-];
-
-const SAMPLE_MIN: Vec3 = [-7.1, -9.6, -8.9];
-const SAMPLE_MAX: Vec3 = [7.1, 6, 8.9];
-
-// Approximate signed distance in centimetres; negative inside.
-function ellipsoidDistance(x: number, y: number, z: number, { center, radii }: Ellipsoid) {
-  const dx = (x - center[0]) / radii[0];
-  const dy = (y - center[1]) / radii[1];
-  const dz = (z - center[2]) / radii[2];
-  const k0 = Math.hypot(dx, dy, dz);
-  const k1 = Math.hypot(dx / radii[0], dy / radii[1], dz / radii[2]);
-  return k1 < 1e-6 ? -Math.min(...radii) : (k0 * (k0 - 1)) / k1;
-}
-
-function smoothUnion(a: number, b: number, blend: number) {
-  const h = Math.max(blend - Math.abs(a - b), 0) / blend;
-  return Math.min(a, b) - h * h * blend * 0.25;
-}
-
-function upperCerebrumDistance(x: number, y: number, z: number) {
-  const lobes = smoothUnion(
-    smoothUnion(ellipsoidDistance(x, y, z, FRONTAL_LOBE), ellipsoidDistance(x, y, z, PARIETAL_LOBE), 1.2),
-    ellipsoidDistance(x, y, z, OCCIPITAL_LOBE),
-    1.2
-  );
-  // Flatten the underside, where the frontal lobe rests above the eyes.
-  return Math.max(lobes, -2.7 - y);
-}
-
-function temporalDistance(x: number, y: number, z: number) {
-  return ellipsoidDistance(x, y + TEMPORAL_TILT * z, z, TEMPORAL_LOBE);
-}
-
-function brainstemDistance(x: number, y: number, z: number) {
-  const last = BRAINSTEM_PROFILE.length - 1;
-  if (y > BRAINSTEM_PROFILE[0][0] || y < BRAINSTEM_PROFILE[last][0]) return Infinity;
-  const i = Math.min(last - 1, BRAINSTEM_PROFILE.findIndex((_, j) => j < last && y >= BRAINSTEM_PROFILE[j + 1][0]));
-  const [y0, z0, r0] = BRAINSTEM_PROFILE[i];
-  const [y1, z1, r1] = BRAINSTEM_PROFILE[i + 1];
-  const t = (y - y0) / (y1 - y0);
-  return Math.hypot(x, z - (z0 + (z1 - z0) * t)) - (r0 + (r1 - r0) * t);
-}
-
-// Winding ridges that stand in for gyri; values near zero lie on a ridge, the gaps between them are sulci.
-function corticalFold(x: number, y: number, z: number) {
-  const u = 2 * (x + 0.5 * Math.sin(0.7 * z));
-  const v = 2 * (y + 0.5 * Math.sin(0.8 * z + 1));
-  const w = 2 * (z + 0.5 * Math.sin(0.7 * y + 2));
-  return Math.sin(u) * Math.cos(v) + Math.sin(v) * Math.cos(w) + Math.sin(w) * Math.cos(u);
-}
-
-// Relative node spacing at a point (cm) on the visible brain surface, or 0 off the surface and in its grooves.
-// The cerebellum and brainstem are spaced wider so the cerebrum keeps most of the nodes.
-function surfaceSpacing(px: number, y: number, z: number) {
-  const x = Math.abs(px);
-  const shell = 0.16;
-
-  const upper = upperCerebrumDistance(x, y, z);
-  const temporal = temporalDistance(x, y, z);
-  const cerebellum = ellipsoidDistance(x, y, z, CEREBELLAR_HEMISPHERE);
-  const brainstem = brainstemDistance(x, y, z);
-  const cerebrum = Math.min(upper, temporal);
-
-  if (Math.abs(cerebrum) < shell) {
-    if (x < 0.45) return 0; // longitudinal fissure
-    if (Math.max(upper, temporal) < 0.8) return 0; // Sylvian fissure
-    if (cerebellum < 0.3 || brainstem < 0.3) return 0;
-    if (y < -2.4 && x < 3 && z < 4) return 0; // hidden underside
-    return Math.abs(corticalFold(x, y, z)) < 0.36 ? 1 : 0;
-  }
-
-  if (Math.abs(cerebellum) < shell) {
-    if (cerebrum < 0.4 || brainstem < 0) return 0;
-    if (x < 0.25) return 0; // groove between the cerebellar hemispheres
-    return Math.sin((y + 0.12 * z) * 8.5) > -0.1 ? 1.5 : 0; // fine horizontal folia
-  }
-
-  return Math.abs(brainstem) < shell && cerebrum > 0 && cerebellum > 0 ? 1.6 : 0;
-}
-
-// Spread nodes evenly over the surface, relaxing the spacing only as space runs out.
-function sampleBrainPositions(count: number): Vec3[] {
-  const points: Vec3[] = [];
-  let spacing = 0.42;
-  let misses = 0;
-
-  while (points.length < count) {
-    const [x, y, z] = SAMPLE_MIN.map((min, axis) => min + Math.random() * (SAMPLE_MAX[axis] - min));
-    const relativeSpacing = surfaceSpacing(x, y, z);
-    if (relativeSpacing === 0) continue;
-
-    const minimum = (spacing * relativeSpacing) ** 2;
-    if (points.some((p) => (p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2 < minimum)) {
-      if (++misses > 60) {
-        spacing *= 0.95;
-        misses = 0;
-      }
-      continue;
-    }
-    misses = 0;
-    points.push([x, y, z]);
-  }
-
-  return points.map(([x, y, z]) => [x * CM_TO_SCENE, y * CM_TO_SCENE, z * CM_TO_SCENE]);
+// Positions are stored as flat triples in thousandths of a scene unit.
+function toPositions(flat: number[], count = flat.length / 3): Vec3[] {
+  return Array.from({ length: count }, (_, i): Vec3 => [
+    flat[i * 3] / 1000,
+    flat[i * 3 + 1] / 1000,
+    flat[i * 3 + 2] / 1000,
+  ]);
 }
 
 function FlowingGlow({
@@ -272,7 +152,7 @@ function BrainNetwork3D() {
     const list: BrainNode[] = [];
     const nodeCount = typeof window !== "undefined" && window.innerWidth >= 1200 ? 2400 : 1600;
 
-    sampleBrainPositions(nodeCount).forEach((position) => {
+    toPositions(BRAIN_NODE_POSITIONS, nodeCount).forEach((position) => {
       list.push({
         position,
         connections: [],
@@ -281,7 +161,7 @@ function BrainNetwork3D() {
     });
 
     // Larger nodes down the core of the brainstem.
-    const stem = BRAINSTEM_PROFILE.map(([y, z]): Vec3 => [0, y * CM_TO_SCENE, z * CM_TO_SCENE]);
+    const stem = toPositions(BRAINSTEM_CORE_POSITIONS);
 
     stem.forEach((p) => {
       list.push({
@@ -308,7 +188,7 @@ function BrainNetwork3D() {
         const other = list[index].position;
         const crossesSuperiorFissure =
           list[i].position[0] * other[0] < 0 &&
-          Math.min(list[i].position[1], other[1]) > -2.7 * CM_TO_SCENE;
+          Math.min(list[i].position[1], other[1]) > 0.3;
 
         if (distance < 1.2 && !crossesSuperiorFissure) {
           list[i].connections.push(index);
