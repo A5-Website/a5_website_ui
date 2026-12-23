@@ -7,6 +7,7 @@ import EnterpriseSolutions from "@/pages/EnterpriseSolutions";
 import Contact from "@/pages/Contact";
 import Simulation from "@/pages/Simulation";
 import MarketingPortal from "@/pages/MarketingPortal";
+import NotFound from "@/pages/NotFound";
 import { Toaster } from "@/components/ui/toaster";
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/simulation" element={<Simulation />} />
         <Route path="/marketing-portal" element={<MarketingPortal />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
 
       <Toaster />
